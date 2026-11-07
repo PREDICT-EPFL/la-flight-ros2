@@ -266,15 +266,15 @@ public:
     explicit DrydenTurbulenceModel(double dt = 0.01) { setup(dt); }
     DrydenTurbulenceModel(double dt, double wingspan, double windspeed_6m = 5)
     {
-        setup(dt, windspeed_6m, wingspan);
+        setup(dt, windspeed_6m);
+        set_wingspan(wingspan);
     }
     ~DrydenTurbulenceModel() = default;
 
-    void setup(double dt, double windspeed_6m = 5, double wingspan = 2)
+    void setup(double dt, double windspeed_6m = 5)
     {
-        W20 = windspeed_6m * METER_PER_SECOND_TO_KTS;
+        W20 = windspeed_6m * METER_TO_FT; // Wind speed at 20 ft (ft/s): all lengths/speeds in ft and ft/s, so the gust (u, v, w) is in ft/s and the rates (p, q, r) in rad/s
         sigma_w = 0.1 * W20;
-        set_wingspan(wingspan);
 
         u_ss.dt = v_ss.dt = w_ss.dt = dt;
         p_ss.dt = q_ss.dt = r_ss.dt = dt;
@@ -297,15 +297,22 @@ public:
         const double h = std::max(height * METER_TO_FT, 10.0);
         const double V = Va * METER_TO_FT;
 
+        /* MIL-F-8785C low altitude scale lengths (ft), to be used with the filters below (L-form, poles at V / L).
+         * (MIL-HDBK-1797 defines L_w = h / 2, L_v = L_u / 2 with 2 L in its filters: the same turbulence) */
         const double
-                L_w = 0.5 * h,
+                L_w = h,
                 L_u = h / pow(0.177 + 0.000823 * h, 1.2),
-                L_v = 0.5 * h / pow(0.177 + 0.000823 * h, 1.2),
+                L_v = L_u,
                 sigma_u = sigma_w / pow(0.177 + 0.000823 * h, 0.4),
                 sigma_v = sigma_w / pow(0.177 + 0.000823 * h, 0.4);
 
-        /* Random number (white noise) */
-        const Eigen::Matrix<double, 1, 1> white_noise{whitenNoiseGen.getValue()};
+        /* Random numbers (white noise): independent for u, v, w, p; q is driven by the noise of w and r by the noise of v (H_q ~ s H_w, H_r ~ s H_v).
+         * Unit-variance sample per step, scaled to a white noise of PSD pi (the filters give the variance sigma^2 for it): sqrt(pi / dt) N(0,1) */
+        const double noise_scale = sqrt(M_PI / u_ss.dt);
+        const Eigen::Matrix<double, 1, 1> noise_u{noise_scale * whitenNoiseGen.getValue()};
+        const Eigen::Matrix<double, 1, 1> noise_v{noise_scale * whitenNoiseGen.getValue()};
+        const Eigen::Matrix<double, 1, 1> noise_w{noise_scale * whitenNoiseGen.getValue()};
+        const Eigen::Matrix<double, 1, 1> noise_p{noise_scale * whitenNoiseGen.getValue()};
 
         /* u ------------------------------------------------------------ */
         const double
@@ -315,7 +322,7 @@ public:
         u_ss.A << -au1;
         u_ss.B << bu1;
         u_ss.discretize();
-        u_ss.run(white_noise, u_);
+        u_ss.run(noise_u, u_);
 
         /* v ------------------------------------------------------------ */
         const double
@@ -328,7 +335,7 @@ public:
                 -av2, 0;
         v_ss.B << bv1, bv2;
         v_ss.discretize();
-        v_ss.run(white_noise, v_);
+        v_ss.run(noise_v, v_);
 
         /* w ------------------------------------------------------------ */
         const double
@@ -341,18 +348,18 @@ public:
                 -aw2, 0;
         w_ss.B << bw1, bw2;
         w_ss.discretize();
-        w_ss.run(white_noise, w_);
+        w_ss.run(noise_w, w_);
 
         /* p ------------------------------------------------------------ */
         const double
                 pi_4b = M_PI / (4.0 * b),
                 ap1 = V * pi_4b,
-                betap = sigma_w * sqrt(0.8 / b) / pow(L_w, 1.0 / 3.0) * pow(pi_4b, 1.0 / 6.0) * ap1,
+                betap = sigma_w * sqrt(0.8 / V) / pow(L_w, 1.0 / 3.0) * pow(pi_4b, 1.0 / 6.0) * ap1,
                 bp1 = betap;
         p_ss.A << -ap1;
         p_ss.B << bp1;
         p_ss.discretize();
-        p_ss.run(white_noise, p_);
+        p_ss.run(noise_p, p_);
 
         /* q ------------------------------------------------------------ */
         const double
@@ -367,14 +374,14 @@ public:
         q_ss.A << -aq1, 1, 0,
                 -aq2, 0, 1,
                 -aq3, 0, 0;
-        q_ss.B << 0, bq1, bq2;
+        q_ss.B << bq1, bq2, 0; // Numerator ~ s (bq1 s + bq2) / s (the factor s of H_q ~ s H_w)
         q_ss.discretize();
-        q_ss.run(white_noise, q_);
+        q_ss.run(noise_w, q_);
 
         /* r ------------------------------------------------------------ */
         const double
                 L_v2 = L_v * L_v,
-                _3_bLv2 = 3.0 / (b * L_v2),
+                _3_bLv2 = 3.0 * b * L_v2,
                 ar1 = (M_PI * L_v * V + b * V * 6.0) / 3.0 / b / L_v,
                 ar2 = (2.0 * M_PI * L_v * V2 + 3.0 * b * V2) / _3_bLv2,
                 ar3 = M_PI * V2 * V / _3_bLv2,
@@ -384,20 +391,21 @@ public:
         r_ss.A << -ar1, 1, 0,
                 -ar2, 0, 1,
                 -ar3, 0, 0;
-        r_ss.B << 0, br1, br2;
-        r_ss.run(white_noise, r_);
+        r_ss.B << br1, br2, 0; // Numerator as for q
+        r_ss.discretize();
+        r_ss.run(noise_v, r_);
     }
     void get_turbulence_ned(const Eigen::Quaternion<double> &q_nb, double alpha, double beta,
                             Eigen::Vector3d &n_vTurb,
                             Eigen::Vector3d &b_wTurb)
     {
         const Eigen::Quaternion<double> q_ba = T2quat<double>(alpha) * T3quat<double>(-beta);
-        n_vTurb = q_nb * q_ba * Eigen::Vector3d(u_(0), v_(0), w_(0));
+        n_vTurb = q_nb * q_ba * Eigen::Vector3d(u_(0), v_(0), w_(0)) / METER_TO_FT; // ft/s -> m/s
         b_wTurb = q_ba * Eigen::Vector3d(p_(0), q_(0), r_(0));               // Turb. angular rates are in body frame
     }
 private:
-    double b{6};    // wingspan, default 6ft (2m)
-    double W20{15}; // wind speed at 20ft (6m), default 15kts (light turbulence)
+    double b{2.0 * METER_TO_FT}; // wingspan (ft), default 2m (set_wingspan() changes it, setup() does not touch it)
+    double W20{15 / METER_PER_SECOND_TO_KTS * METER_TO_FT}; // wind speed at 20ft (6m) (ft/s), default 15kts (light turbulence)
     double sigma_w{0.1 * W20};
 
     random_gen::WhiteNoiseGen whitenNoiseGen{};
