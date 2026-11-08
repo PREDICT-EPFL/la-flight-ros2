@@ -71,7 +71,7 @@ bool FlightSimulator::simulate_once_impl()
             m_params.segment<3>(k * 3) = windspeed_scaler * p_atmosphere.mean_vW + n_vTurb + n_vGust;
 
             /* Set wind angular rates to state */
-            m_state.segment<3>(k * 13 + 3) += b_wTurb;
+            //m_state.segment<3>(k * 13 + 3) += b_wTurb; // This is wrong
         }
         m_sim_engine->set_params(m_params);
     }
