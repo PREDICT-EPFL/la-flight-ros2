@@ -49,7 +49,18 @@ add_executable(visualization_flight_node2 src/visualizer_flight_node2.cpp)
 target_link_libraries(visualization_flight_node2 PRIVATE visualizer_flight_ros2)
 list(APPEND ros2_TARGETS visualization_flight_node2)
 
-install(DIRECTORY resources
+## TVC drone/rocket visualizer
+add_library(visualizer_drone_ros2 src/VisualizerDroneRos2.cpp)
+target_link_libraries(visualizer_drone_ros2 PUBLIC visualizer_flight_ros2)
+ament_target_dependencies(visualizer_drone_ros2
+                          PUBLIC ament_cmake rclcpp
+                          ${package_ROS_DEPENDS})
+
+add_executable(visualization_drone_node2 src/visualizer_drone_node2.cpp)
+target_link_libraries(visualization_drone_node2 PRIVATE visualizer_drone_ros2)
+list(APPEND ros2_TARGETS visualization_drone_node2)
+
+install(DIRECTORY resources rviz_config
         DESTINATION share/${PROJECT_NAME})
 
 install(TARGETS ${ros2_TARGETS}

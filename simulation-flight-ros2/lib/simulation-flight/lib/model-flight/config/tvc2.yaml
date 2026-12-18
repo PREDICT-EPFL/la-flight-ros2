@@ -1,0 +1,26 @@
+info:
+    name: TvcDrone2
+inertia:                        ### Mass and inertia parameters ###
+    mass: 1.04                  # [kg]
+    Ixx:  0.0265               # [kg * m2]
+    Iyy:  0.0265               # [kg * m2]
+    Izz:  0.0037               # [kg * m2]
+    Ixz:  0.0                  # [kg * m2]
+
+aero:
+    turb_ref_length: 0.5
+
+propulsion:
+    rz_thrust:  0.260          # [m] body z coordinate where thrust applies
+
+    thrust_c2: 13.3468
+    thrust_c1: 12.9385
+    thrust_c0:  0
+
+    torque_c2:  0.0753
+    torque_c1:  0.1608
+    torque_c0:  0
+
+angle:
+    angle_c1:  1            # Gimbal model (TvcRocketWithGimbal): the linkage already outputs the gimbal angle [rad]
+    angle_c0:  0 #-0.0465      # Set to 0.0465 to get ideal gimbal center. 0 gives a significant geometric (realistic) offset

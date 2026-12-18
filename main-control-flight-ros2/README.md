@@ -51,6 +51,20 @@ Selected with the parameter `control_mode` if no mission is set. If the name is 
 | `mawe_descent` | Not implemented yet, behaves like `mawe_climb`. |
 | `position`, `velocity`, `attitude`, `rates`, `manual` | General fixed-wing modes with decreasing level of automation: from position reference down to direct manual commands. |
 
+## TVC drone controller
+
+`tvc_control_node2` controls the thrust-vector-controlled drone/rocket (simulator `drone_simulator_node2`, visualizer `visualization_drone_node2`). It subscribes `/sim/state` and `/joy` and publishes `/sim/set/control`.
+
+```bash
+ros2 run main_control_flight_ros2 tvc_control_node2 --ros-args -p control_mode:=attitude -p activate:=true
+```
+
+| Parameter | Default | Description |
+|---|---|---|
+| `node_rate` | `100.0` | Control loop rate in Hz. |
+| `control_mode` | `attitude` | `manual`, `rates`, `attitude`, `velocity` or `position`, with decreasing manual input and increasing automation. An unknown name stops the node. |
+| `activate` | `false` | Start with the controller active, as if the activation button was pressed. Otherwise the joystick button toggles it. While inactive, the joystick is passed through. |
+
 ## Mission
 
 With `mission_mode:=mawe`, the mission commander switches between the control modes automatically. The phases, published as the mission phase number on `/status/main_control`, are:

@@ -110,14 +110,16 @@ std::string FlightSimulatorRos2::get_rosparam_model_params_filepath()
     declare_parameter<std::string>("model_params", "");
     std::string model_params_file = get_parameter("model_params").get_value<std::string>();
 
-    declare_parameter<std::string>("variant", "multikite");
+    if (!has_parameter("variant")) { declare_parameter<std::string>("variant", "multikite"); } // Node may predeclare
     std::string variant = get_parameter("variant").get_value<std::string>();
 
     /** Manage model_params file **/
     /* If no model params specified, try to use default files for variants */
     if (model_params_file.empty())
     {
-        if (variant == "kite") { model_params_file = "eg4_xflr-Pvw-YR"; }
+        if (variant == "tvc1") { model_params_file = "tvc1"; }
+        else if (variant == "tvc2") { model_params_file = "tvc2"; }
+        else if (variant == "kite") { model_params_file = "eg4_xflr-Pvw-YR"; }
         else if (variant == "multikite") { model_params_file = "eg4_xflr-Pvw-YR-Multi"; }
     }
     /* Complete model params file path if necessary */

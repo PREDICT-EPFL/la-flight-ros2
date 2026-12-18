@@ -1,7 +1,9 @@
 #include "model_flight/FixedWingDynamicsEigen.hpp"
+#include "model_flight/RocketDynamicsEigen.hpp"
 
 #ifdef WITH_CASADI
 #include "model_flight/FixedWingDynamicsCasadi.hpp"
+#include "model_flight/RocketDynamicsCasadi.hpp"
 #include "model_flight/AweDynamicsCasadi.hpp"
 #endif
 
@@ -98,6 +100,47 @@ int main()
         std::cout << "\n";
     }
 
+    using namespace flight_model::rocket;
+    const std::vector<double> x0_rocket = {1, 0.1, 0.2, 0.01, 0.02, 0.03,
+                                           0, 0, 0, q.w(), q.x(), q.y(), q.z()};
+    const std::vector<double> u0_rocket = {0.02, 0.03, 0.5, 0.1};
+
+    std::cout << "TvcRocket\n";
+    {
+        using Model = TvcRocket;
+        Model model;
+        model.load_params_from_yaml(config_dir + "tvc1.yaml");
+
+        Model::State x0(x0_rocket.data()); // = model.get_default_initial_state();
+        Model::Input u(u0_rocket.data()); // = {0, 0, 0, 0};
+        Model::Param d;
+        d << 0.5, 0.3, 0.1;
+        std::cout << "x0: " << x0.transpose() << "\n"
+                  << "u: " << u.transpose() << "\n"
+                  << "d: " << d.transpose() << "\n";
+
+        Model::DynOut z;
+        Model::State x_dot = model.dynamics(x0, u, d, z);
+        std::cout << "x_dot: " << x_dot.transpose() << "\n";
+        std::cout << "\n";
+    }
+    std::cout << "TvcRocketWithGimbal\n";
+    {
+        using Model = TvcRocketWithGimbal;
+        Model model;
+        model.load_params_from_yaml(config_dir + "tvc2.yaml");
+
+        Model::State x0(x0_rocket.data()); // = model.get_default_initial_state();
+        Model::Input u(u0_rocket.data()); // = {0, 0, 0, 0};
+        std::cout << "x0: " << x0.transpose() << "\n"
+                  << "u: " << u.transpose() << "\n";
+
+        Model::Param p = (Model::Param() << 0, 0, 0).finished();
+        Model::DynOut z;
+        Model::State x_dot = model.dynamics<double>(x0, u, p, z);
+        std::cout << "x_dot: " << x_dot.transpose() << "\n";
+        std::cout << "\n";
+    }
 
 #ifdef WITH_CASADI
     std::cout << "WITH_CASADI\n";
@@ -298,6 +341,56 @@ int main()
             DM Va1 = Va1_func(DMVector({x0, u, d}))[0];
             std::cout << "dyn_out: " << dyn_out << ",      Va0: " << Va0 << ", Va1: " << Va1 << "\n";
 
+            std::cout << "\n";
+        }
+
+        using namespace rocket;
+        const std::vector<double> x0_rocket = {1, 0.1, 0.2, 0.01, 0.02, 0.03,
+                                               0, 0, 0, q[0], q[1], q[2], q[3]};
+        const std::vector<double> u0_rocket = {0.02, 0.03, 0.5, 0.1};
+
+        std::cout << "TvcRocket\n";
+        {
+            using Model = rocket_casadi::TvcRocket;
+            Model model(config_dir + "tvc1.yaml");
+
+            using namespace casadi;
+            Function dyn_func = model.getNumericDynamics(true, true);
+
+            DM x0(x0_rocket);
+            DM u(u0_rocket);
+            DM d = DM::vertcat({0.5, 0.3, 0.1});
+            std::cout << "x0: " << x0 << "\n"
+                      << "u: " << u << "\n"
+                      << "d: " << d << "\n";
+
+            DM x_dot = dyn_func(DMVector({x0, u, d}))[0];
+            std::cout << "x_dot: " << x_dot << "\n";
+
+//        Function deb_func = model.getNumericOutput("debugSX", true, true);
+//        DM debug = deb_func(DMVector({x0, u}))[0];
+//        std::cout << "debugSX: " << debug << "\n";
+            std::cout << "\n";
+        }
+        std::cout << "TvcRocketWithGimbal\n";
+        {
+            using Model = rocket_casadi::TvcRocketWithGimbal;
+            Model model(config_dir + "tvc2.yaml");
+
+            using namespace casadi;
+            Function dyn_func = model.getNumericDynamics(true, true);
+
+            DM x0(x0_rocket);
+            DM u(u0_rocket);
+            std::cout << "x0: " << x0 << "\n"
+                      << "u: " << u << "\n";
+
+            DM x_dot = dyn_func(DMVector({x0, u}))[0];
+            std::cout << "x_dot: " << x_dot << "\n";
+
+//        Function deb_func = model.getNumericOutput("debugSX", true, true);
+//        DM debug = deb_func(DMVector({x0, u}))[0];
+//        std::cout << "debugSX: " << debug << "\n";
             std::cout << "\n";
         }
     }

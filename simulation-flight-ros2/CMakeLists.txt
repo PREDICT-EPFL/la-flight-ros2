@@ -43,6 +43,10 @@ add_executable(flight_simulator_node2 src/flight_simulator_node2.cpp)
 target_link_libraries(flight_simulator_node2 PRIVATE flight_simulator_ros2)
 list(APPEND ros2_TARGETS flight_simulator_node2)
 
+add_executable(drone_simulator_node2 src/drone_simulator_node2.cpp)
+target_link_libraries(drone_simulator_node2 PRIVATE flight_simulator_ros2)
+list(APPEND ros2_TARGETS drone_simulator_node2)
+
 # Need to install all targets to be runnable from the command line afterwards
 install(TARGETS ${ros2_TARGETS}
         DESTINATION lib/${PROJECT_NAME})

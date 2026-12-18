@@ -1,0 +1,26 @@
+info:
+    name: TvcDrone1
+inertia:                        ### Mass and inertia parameters ###
+    mass: 1.7                  # [kg]
+    Ixx:  0.0644               # [kg * m2]
+    Iyy:  0.0644               # [kg * m2]
+    Izz:  0.0128               # [kg * m2]
+    Ixz:  0.0                  # [kg * m2]
+
+aero:
+    turb_ref_length: 0.5
+
+propulsion:
+    rz_thrust:  0.215          # [m] body z coordinate where thrust applies
+
+    thrust_c2: -0.000035075437403
+    thrust_c1: 0.029719658777622
+    thrust_c0: -0.341510545964088
+
+    torque_c2: -0
+    torque_c1: -0.0013312
+    torque_c0: -0
+
+angle:
+    angle_c1:  1
+    angle_c0:  0

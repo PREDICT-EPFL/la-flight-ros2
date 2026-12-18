@@ -23,6 +23,22 @@ foreach (dependency ${package_ROS_DEPENDS})
 endforeach ()
 find_package(Eigen3 REQUIRED NO_MODULE)
 
+## TVC Control
+add_library(tvc_control_ros2 src/TvcControlRos2.cpp)
+target_include_directories(tvc_control_ros2 PUBLIC include)
+target_link_libraries(tvc_control_ros2 PUBLIC tvc_control) # ROS-independent libraries
+ament_target_dependencies(tvc_control_ros2
+                          PUBLIC ament_cmake rclcpp
+                          ${package_ROS_DEPENDS})
+
+add_executable(tvc_control_ros2_test tests/tvc_control_ros2_test.cpp)
+target_link_libraries(tvc_control_ros2_test PRIVATE tvc_control_ros2)
+list(APPEND ros2_TARGETS tvc_control_ros2_test)
+
+add_executable(tvc_control_node2 src/tvc_control_node2.cpp)
+target_link_libraries(tvc_control_node2 PRIVATE tvc_control_ros2)
+list(APPEND ros2_TARGETS tvc_control_node2)
+
 ## Fixed-wing Control
 add_library(fixedwing_control_ros2 src/FixedwingControlRos2.cpp)
 target_include_directories(fixedwing_control_ros2 PUBLIC include)

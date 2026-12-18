@@ -79,3 +79,25 @@ If you use this code in scientific work, please cite the accompanying paper:
 ## License
 
 BSD 2-Clause, see [LICENSE](LICENSE).
+
+
+----------------------
+
+## How to run the TVC drone simulation
+
+Run the following commands (each in a new terminal):
+
+```
+# Visualization
+rviz2 -d <ros2_ws>/install/visualization_flight_ros2/share/visualization_flight_ros2/rviz_config/droneVis.rviz
+ros2 run visualization_flight_ros2 visualization_drone_node2
+
+# Simulation (windSpeed is the wind speed at 6 m above ground, constant below 3 m)
+ros2 run simulation_flight_ros2 drone_simulator_node2 --ros-args -p windSpeed:=0.0
+
+# Control
+ros2 run main_control_flight_ros2 tvc_control_node2 --ros-args -p control_mode:=position [velocity | attitude | manual] -p activate:=true
+
+# (Semi-)Manual control with Playstation controller
+ros2 run joy joy_node
+```

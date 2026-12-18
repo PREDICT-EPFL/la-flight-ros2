@@ -95,7 +95,10 @@ public:
             m_control_mode_prev(control_mode) {}
 
     ControlMode get() const { return m_control_mode; }
-    void set(const std::string &controlMode)
+    std::string get_string() const { return m_control_mode_string; }
+
+    /** Set the control mode by name. Returns false if unknown. */
+    bool set(const std::string &controlMode)
     {
         if (controlMode == "mawe_latlon") { set(MAWE_LATLON); }
         else if (controlMode == "mawe_descent") { set(MAWE_DESCENT); }
@@ -112,7 +115,11 @@ public:
                       << "Available modes are: {mawe_latlon, mawe_climb, mawe_descent, mawe_manual, "
                          "position, velocity, attitude, rates, manual}\n";
             set(MANUAL);
+            return false;
         }
+
+        m_control_mode_string = controlMode; // Store most recent successfully set control mode for getting string later
+        return true;
     }
     void set(const ControlMode &controlMode)
     {
@@ -125,6 +132,7 @@ public:
 
     ControlMode operator()() const { return m_control_mode; }
 private:
+    std::string m_control_mode_string{"UNDEFINED"};
     ControlMode m_control_mode{UNDEFINED};
     ControlMode m_control_mode_prev{UNDEFINED};
     bool m_control_mode_has_changed{false};

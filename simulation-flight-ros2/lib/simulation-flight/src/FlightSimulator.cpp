@@ -38,7 +38,16 @@ bool FlightSimulator::simulate_once_impl()
     update_control();
 
     /* Update wind */
-    if (p_sim_opts.atmosphere)
+    if (p_sim_opts.atmosphere && m_params.size() < 3 * N_aircraft)
+    {
+        static bool warned = false;
+        if (!warned)
+        {
+            std::cerr << "[Simulator]: Atmosphere disabled: the model has no wind (dynamic) parameters\n";
+            warned = true;
+        }
+    }
+    if (p_sim_opts.atmosphere && m_params.size() >= 3 * N_aircraft)
     {
         for (unsigned k = 0; k < N_aircraft; k++)
         {
@@ -91,7 +100,10 @@ bool FlightSimulator::simulate_once_impl()
 //        //m_dyn_out(Slice(10, m_dyn_out.size1())) *= 180.0 / M_PI;
         // Eigen::VectorXd debug = m_dyn_out.bottomRows(3*12);
         // std::cout << "debug: " << debug.transpose() << "\n";
-    const Eigen::Vector3d teth_control{m_control_in(4 + 0), m_control_in(4 + 1), m_control_in(6 + 4 + 0)};
+    /* Tether length print: only for models that have tether length controls and states (AWE) */
+    const bool has_tether_lens = m_control_in.size() >= 11 && m_state.size() >= static_cast<Eigen::Index>(N_aircraft * 13 + 9);
+    const Eigen::Vector3d teth_control = has_tether_lens ?
+            Eigen::Vector3d{m_control_in(4 + 0), m_control_in(4 + 1), m_control_in(6 + 4 + 0)} : Eigen::Vector3d::Zero();
     if (teth_control.cwiseAbs().sum() > 0)
     {
         const Eigen::Vector3d tethlens = m_state.segment<3>(N_aircraft * 13 + 6);

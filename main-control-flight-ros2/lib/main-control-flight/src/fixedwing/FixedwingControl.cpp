@@ -73,6 +73,10 @@ void FixedwingControl::compute_control_impl()
             {
                 m_mission_commander.startMission();
             }
+            else
+            {
+                printModeChange(m_control_mode.get_string());
+            }
         }
         // Do every time while activated
         chooseFlightControlMode();
