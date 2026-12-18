@@ -9,10 +9,11 @@
     <buildtool_depend>ament_cmake</buildtool_depend>
 
     <depend>rclcpp</depend>
+    <depend>ament_index_cpp</depend>
+    <!-- mavros_msgs is optional (auto-detected by CMake) -->
     <depend>tf2</depend>
     <depend>tf2_ros</depend>
     <depend>sensor_msgs</depend>
-    <depend>mavros_msgs</depend>
     <depend>Eigen3</depend>z
 
     <test_depend>ament_lint_auto</test_depend>

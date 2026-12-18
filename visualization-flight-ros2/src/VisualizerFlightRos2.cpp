@@ -484,10 +484,12 @@ void KiteVisualizer::pxWindEstimationCallback(const TwistWithCovarianceStampedM:
     /* Filtered wind estimation by PX4 */
     sim_vW = {msg->twist.twist.linear.y, msg->twist.twist.linear.x};
 }
+#ifdef HAVE_MAVROS_MSGS
 void KiteVisualizer::pxVfrHudCallback(const VfrHudM::SharedPtr msg)
 {
     m_states[0].Va_pitot = msg->airspeed;
 }
+#endif
 void KiteVisualizer::controlCmdCallback(const JoyM::SharedPtr msg)
 {
     control[0] = {msg->axes[0], msg->axes[1], msg->axes[2], msg->axes[3]};

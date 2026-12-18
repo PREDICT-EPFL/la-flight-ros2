@@ -15,7 +15,7 @@ The dual-kite system showcased in the [publication below](#citing) can be simula
 
 - [ROS 2](https://docs.ros.org/) (developed and tested with Humble)
 - `colcon` and a C++ compiler
-- (MAVROS: `sudo apt install ros-humble-mavros ros-humble-mavros-extras ros-humble-mavros-msgs`)
+- (Optional, only for the Pixhawk/MAVROS interface and the `/mavros/vfr_hud` display: `sudo apt install ros-$ROS_DISTRO-mavros ros-$ROS_DISTRO-mavros-extras ros-$ROS_DISTRO-mavros-msgs`; auto-detected by CMake)
 - Eigen 3 and yaml-cpp; CasADi for the CasADi model variants
 - Git submodules: clone with `git clone --recurse-submodules`, or run `git submodule update --init` afterwards
 

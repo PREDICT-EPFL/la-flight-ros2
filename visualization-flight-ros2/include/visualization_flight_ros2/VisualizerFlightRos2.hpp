@@ -11,7 +11,9 @@
 #include "geometry_msgs/msg/twist_stamped.hpp"
 #include "geometry_msgs/msg/twist_with_covariance_stamped.hpp"
 #include "sensor_msgs/msg/imu.hpp"
+#ifdef HAVE_MAVROS_MSGS
 #include "mavros_msgs/msg/vfr_hud.hpp"
+#endif
 #include "sensor_msgs/msg/joy.hpp"
 
 #include "ament_index_cpp/get_package_share_directory.hpp"
@@ -120,7 +122,9 @@ protected:
     using TwistStampedM = geometry_msgs::msg::TwistStamped;
     using TwistWithCovarianceStampedM = geometry_msgs::msg::TwistWithCovarianceStamped;
     using ImuM = sensor_msgs::msg::Imu;
+#ifdef HAVE_MAVROS_MSGS
     using VfrHudM = mavros_msgs::msg::VfrHud;
+#endif
 
     void init_impl() override;
 
@@ -174,7 +178,9 @@ private:
         RosSub<TwistStampedM> velBod;
         RosSub<ImuM> imuData;
         RosSub<TwistWithCovarianceStampedM> windEst;
+#ifdef HAVE_MAVROS_MSGS
         RosSub<VfrHudM> vfrHud;
+#endif
         RosSub<JoyM> controlCmd;
 
         RosSub<JoyM> control;
@@ -200,7 +206,9 @@ private:
     void pxVelBodCallback(const TwistStampedM::SharedPtr msg);
     void pxImuDataCallback(const ImuM::SharedPtr msg);
     void pxWindEstimationCallback(const TwistWithCovarianceStampedM::SharedPtr msg);
+#ifdef HAVE_MAVROS_MSGS
     void pxVfrHudCallback(const VfrHudM::SharedPtr msg);
+#endif
     void controlCmdCallback(const JoyM::SharedPtr msg);
 
     void get_circle_transform(TransformStampedM &tf_c_wd);

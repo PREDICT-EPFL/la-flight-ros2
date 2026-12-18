@@ -12,9 +12,8 @@ endif ()
 #list(APPEND package_INCLUDE_DIRS )
 #list(APPEND package_LIBRARIES )
 list(APPEND package_ROS_DEPENDS
-     tf2 tf2_ros
+     ament_index_cpp tf2 tf2_ros
      geometry_msgs sensor_msgs visualization_msgs
-     mavros_msgs
      )
 list(APPEND package_DEPENDS Eigen3)
 
@@ -23,6 +22,14 @@ find_package(rclcpp REQUIRED)
 foreach (dependency ${package_ROS_DEPENDS})
     find_package(${dependency} REQUIRED)
 endforeach ()
+# mavros_msgs is optional: only needed for the /mavros/vfr_hud message type
+find_package(mavros_msgs QUIET)
+if (mavros_msgs_FOUND)
+    message(STATUS "mavros_msgs found: enabling MAVROS support")
+    list(APPEND package_ROS_DEPENDS mavros_msgs)
+else ()
+    message(STATUS "mavros_msgs not found: building without MAVROS support")
+endif ()
 find_package(Eigen3 REQUIRED NO_MODULE)
 find_package(yaml-cpp 0.5.2 REQUIRED)
 
@@ -31,6 +38,9 @@ add_library(visualizer_flight_ros2
             src/VisualizerFlightRos2.cpp)
 target_include_directories(visualizer_flight_ros2 PUBLIC include/ lib/visualization-common-ros2/include/)
 target_link_libraries(visualizer_flight_ros2 PUBLIC Eigen3::Eigen yaml-cpp)
+if (mavros_msgs_FOUND)
+    target_compile_definitions(visualizer_flight_ros2 PUBLIC HAVE_MAVROS_MSGS)
+endif ()
 ament_target_dependencies(visualizer_flight_ros2
                           PUBLIC ament_cmake rclcpp
                           ${package_ROS_DEPENDS}) # ROS-dependent dependencies

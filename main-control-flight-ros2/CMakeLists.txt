@@ -13,7 +13,7 @@ add_subdirectory(lib/main-control-flight)
 ## ROS-dependent targets
 #list(APPEND package_INCLUDE_DIRS )
 #list(APPEND package_LIBRARIES )
-list(APPEND package_ROS_DEPENDS geometry_msgs sensor_msgs diagnostic_msgs) # mavros_msgs)
+list(APPEND package_ROS_DEPENDS ament_index_cpp geometry_msgs sensor_msgs diagnostic_msgs) # mavros_msgs)
 list(APPEND package_DEPENDS Eigen3)
 
 find_package(ament_cmake REQUIRED)
